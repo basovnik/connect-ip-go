@@ -54,6 +54,9 @@ filetransfer: clean-containers
 filetransferv6: clean-containers
 	FILTER_IP_PROTOCOL=0 TESTCASE=filetransfer docker compose --env-file ipv6.env up --exit-code-from client
 
+iperf: clean-containers
+	FILTER_IP_PROTOCOL=0 TESTCASE=iperf docker compose --env-file ipv4.env up --exit-code-from client
+
 copylogs:
 	if [ -z "$(target)" ]; then echo "target directory not specified"; exit 1; fi
 	rm -rf $(target)

@@ -13,4 +13,8 @@ done
 
 tcpdump -i eth0 -w server.pcap -U &
 
-./server
+iperf3 -s -p 5201 &
+
+./server &
+
+sleep infinity

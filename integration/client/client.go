@@ -102,6 +102,10 @@ func main() {
 		if err := downloadViaHTTPTest(http.DefaultTransport, fmt.Sprintf("http://%s/data/", ipForURL(serverAddr)), 1<<20); err != nil {
 			log.Fatalf("HTTP test failed: %v", err)
 		}
+	case "iperf":
+		if err := runIperfTest(serverAddr, 5201); err != nil {
+			log.Fatalf("iperf test failed: %v", err)
+		}
 	default:
 		log.Fatalf("unknown testcase: %s", os.Getenv("TESTCASE"))
 	}
@@ -113,6 +117,9 @@ func main() {
 	if err := cmd.Wait(); err != nil {
 		log.Printf("tcpdump process exited with error: %v", err)
 	}
+
+	log.Printf("Sleep 1h...")
+	time.Sleep(60 * 60 * time.Second)
 }
 
 func establishConn(proxyAddr netip.AddrPort, keyLog io.Writer) (*water.Interface, *connectip.Conn, error) {
@@ -209,7 +216,7 @@ func proxy(ipconn *connectip.Conn, dev *water.Interface) error {
 				errChan <- fmt.Errorf("failed to read from connection: %w", err)
 				return
 			}
-			log.Printf("Read %d bytes from connection", n)
+			// log.Printf("Read %d bytes from connection", n)
 			if _, err := dev.Write(b[:n]); err != nil {
 				errChan <- fmt.Errorf("failed to write to TUN: %w", err)
 				return
@@ -225,7 +232,7 @@ func proxy(ipconn *connectip.Conn, dev *water.Interface) error {
 				errChan <- fmt.Errorf("failed to read from TUN: %w", err)
 				return
 			}
-			log.Printf("read %d bytes from TUN", n)
+			// log.Printf("read %d bytes from TUN", n)
 			icmp, err := ipconn.WritePacket(b[:n])
 			if err != nil {
 				errChan <- fmt.Errorf("failed to write to connection: %w", err)

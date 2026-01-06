@@ -9,6 +9,12 @@ make build
 
 Running the ping and the HTTP tests:
 ```sh
-make pingtest
-make httptest
+make ping
+make target=logs_ping copylogs
+          
+make http
+make target=logs_http copylogs
+
+make iperf
+make target=logs_iperf copylogs
 ```

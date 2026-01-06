@@ -97,3 +97,30 @@ func downloadViaHTTPTest(rt http.RoundTripper, url string, n int) error {
 	}
 	return nil
 }
+
+func runIperfTest(dst netip.Addr, port int) error {
+	start := time.Now()
+	err := iperf(dst, 10*time.Second, port)
+	log.Printf("iperf test: finished in %s", time.Since(start))
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+func iperf(dst netip.Addr, duration time.Duration, port int) error {
+	cmd := exec.Command(
+		"iperf3",
+		"-t", fmt.Sprintf("%d", int(duration.Seconds())),
+		"-c", dst.String(),
+		"-p", fmt.Sprintf("%d", port),
+	)
+	output, err := cmd.CombinedOutput()
+	if err != nil {
+		return fmt.Errorf("iperf failed: %w", err)
+	}
+
+	log.Printf(string(output))
+
+	return nil
+}

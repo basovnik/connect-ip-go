@@ -234,7 +234,7 @@ func handleConn(conn *connectip.Conn, addr netip.Addr, route netip.Prefix, ipPro
 				errChan <- fmt.Errorf("failed to read from connection: %w", err)
 				return
 			}
-			log.Printf("read %d bytes from connection", n)
+			// log.Printf("read %d bytes from connection", n)
 			if err := sendOnSocket(serverSocketSend, b[:n]); err != nil {
 				errChan <- fmt.Errorf("writing to server socket: %w", err)
 				return
@@ -250,7 +250,7 @@ func handleConn(conn *connectip.Conn, addr netip.Addr, route netip.Prefix, ipPro
 				errChan <- fmt.Errorf("failed to read from server socket: %w", err)
 				return
 			}
-			log.Printf("read %d bytes from %s", n, ifaceName)
+			// log.Printf("read %d bytes from %s", n, ifaceName)
 			icmp, err := conn.WritePacket(b[:n])
 			if err != nil {
 				errChan <- fmt.Errorf("failed to write to connection: %w", err)
